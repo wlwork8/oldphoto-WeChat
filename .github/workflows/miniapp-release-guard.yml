@@ -1,0 +1,39 @@
+name: miniapp-release-guard
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: "Miniapp release target environment"
+        required: true
+        default: production
+        type: choice
+        options:
+          - production
+          - staging
+          - development
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Block non-production release target
+        run: |
+          if [ "${{ inputs.target_env }}" != "production" ]; then
+            echo "::error::Release target_env must be production."
+            exit 1
+          fi
+
+      - name: Set miniapp target env
+        run: node miniapp/config/set-target-env.cjs "${{ inputs.target_env }}"
+
+      - name: Verify miniapp release config
+        run: node miniapp/config/assert-release-config.cjs

@@ -1,0 +1,222 @@
+﻿<view class="index-page" style="padding-top: {{pageTopPaddingPx}}px;">
+  <view class="hero-head" style="top: {{titleTopPx}}px; height: {{navBarHeightPx}}px;">
+    <view class="hero-title">思忆老照片修复</view>
+  </view>
+
+  <view class="index-shell">
+    <view
+      class="case-compare"
+      catchtouchstart="onSplitTouch"
+      catchtouchmove="onSplitTouch"
+    >
+      <image
+        class="compare-image compare-before-image"
+        src="https://img.sanjiangdai.com/share/case-before.png"
+        mode="aspectFill"
+      />
+      <view class="before-scratch"></view>
+      <view
+        class="after-layer"
+        style="left: {{splitPercent}}%; width: {{splitRightPercent}}%;"
+      >
+        <image
+          class="compare-image compare-after-image"
+          src="https://img.sanjiangdai.com/share/case-after.jpg"
+          mode="aspectFill"
+          style="left: {{afterImageLeftPercent}}%; width: {{afterImageWidthPercent}}%;"
+        />
+      </view>
+      <view class="split-line" style="left: {{splitPercent}}%;"></view>
+      <view class="compare-tag tag-before">修复前</view>
+      <view class="compare-tag tag-after">修复后</view>
+      <view
+        class="split-handle"
+        style="left: {{splitPercent}}%;"
+        catchtouchstart="onSplitTouch"
+        catchtouchmove="onSplitTouch"
+      >
+        <view class="split-arrow split-arrow-left"></view>
+        <view class="split-arrow-divider"></view>
+        <view class="split-arrow split-arrow-right"></view>
+      </view>
+    </view>
+    <view class="case-tip">左右拖动滑块查看效果</view>
+  </view>
+
+  <view class="duo-compare-section">
+    <view class="duo-intro-block">
+      <view class="duo-intro-title">一键修复老照片</view>
+      <view class="duo-intro-desc">
+        无论照片是破损掉色还是模糊不清，都可以修复到高清无损状态，还原您记忆中的颜色
+      </view>
+    </view>
+    <view class="duo-compare-wrap">
+      <view class="duo-compare-card">
+        <image
+          class="duo-compare-image"
+          src="https://img.sanjiangdai.com/share/home_before.jpg"
+          mode="aspectFill"
+        />
+        <view class="duo-compare-label duo-before-label">修复前</view>
+      </view>
+
+      <view class="duo-compare-vs">VS</view>
+
+      <view class="duo-compare-card">
+        <image
+          class="duo-compare-image"
+          src="https://img.sanjiangdai.com/share/home_after.jpg"
+          mode="aspectFill"
+        />
+        <view class="duo-compare-label duo-after-label">修复后</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="action-bar" style="bottom: {{uploadBottomPx}}px;">
+    <button class="action-btn history-btn" bindtap="onGoHistoryTap">
+      <image class="history-icon" src="/assets/icons/history.svg" mode="aspectFit"></image>
+      <text class="history-text">历史记录</text>
+    </button>
+    <button
+      class="action-btn upload-btn"
+      loading="{{busy}}"
+      bindtap="onUploadButtonTap"
+    >
+      <image class="upload-icon" src="/assets/icons/upload-picture.svg" mode="aspectFit"></image>
+      <text>{{uploadButtonText}}</text>
+    </button>
+  </view>
+  <view class="bottom-note" style="bottom: {{bottomNoteBottomPx}}px;">
+    内容由AI生成，仅供参考
+  </view>
+
+  <view wx:if="{{showRepairModal}}" class="repair-modal-mask" catchtouchmove="noop">
+    <view class="repair-modal" catchtouchmove="noop">
+      <view class="repair-modal-head">
+        <view class="repair-modal-title">{{modalTitle}}</view>
+        <view class="repair-close" bindtap="onCloseRepairModal">
+          <image class="repair-close-icon" src="/assets/icons/close-light.svg" mode="aspectFit"></image>
+        </view>
+      </view>
+
+      <view wx:if="{{modalStatus === 'processing'}}" class="repair-modal-body processing-body">
+        <view class="processing-top">
+          <view class="processing-spinner"></view>
+          <view class="processing-title">正在修复中...</view>
+          <view class="processing-text">{{modalHint || "AI 正在分析并修复照片，请稍候"}}</view>
+          <view class="processing-progress-track">
+            <view class="processing-progress-fill" style="width: {{modalProgress}}%;"></view>
+          </view>
+          <view class="processing-progress-label">{{modalProgress}}%</view>
+        </view>
+
+        <view class="processing-ad-wrap">
+          <image
+            class="processing-ad-image"
+            src="{{localPath ? localPath : (imageUrl ? imageUrl : '/assets/images/share.png')}}"
+            mode="aspectFill"
+          />
+          <view class="processing-ad-mask"></view>
+          <view class="processing-ad-tip">当前上传照片预览</view>
+        </view>
+      </view>
+
+      <view wx:elif="{{modalStatus === 'failed'}}" class="repair-modal-body failed-body">
+        <view class="failed-text">{{modalError || "提交失败，请重试"}}</view>
+        <button class="modal-retry-btn" loading="{{busy}}" bindtap="retryFromModal">重新修复</button>
+      </view>
+
+      <view wx:elif="{{modalStatus === 'result'}}" class="repair-modal-body result-body">
+        <view class="repair-result-preview">
+          <image
+            class="result-preview-image"
+            src="{{resultAfterDisplayUrl || resultAfterUrl}}"
+            mode="aspectFill"
+            bindload="onResultAfterImageLoad"
+            binderror="onResultAfterImageError"
+          />
+          <view class="result-watermark-layer">
+            <view
+              wx:for="{{resultWatermarkRows}}"
+              wx:for-item="rowTop"
+              wx:key="*this"
+              class="result-watermark-row"
+              style="top: {{rowTop}}%;"
+            >
+              <text
+                wx:for="{{resultWatermarkCols}}"
+                wx:for-item="col"
+                wx:key="*this"
+                class="result-watermark-text"
+              >
+                防盗图水印
+              </text>
+            </view>
+          </view>
+          <view wx:if="{{!resultAfterLoaded}}" class="result-preview-loading">修复图加载中...</view>
+        </view>
+
+        <view class="result-summary-title">照片已修复完成</view>
+        <view class="result-summary-price">¥{{hdUnlockAmountText}} 解锁无水印高清图片</view>
+        <view class="result-action-group">
+          <button
+            class="result-unlock-btn"
+            loading="{{payingUnlock}}"
+            disabled="{{payingUnlock || savingResult}}"
+            bindtap="onUnlockHdFromModal"
+          >
+            支付后保存无水印高清图
+          </button>
+          <button
+            class="result-free-btn"
+            loading="{{savingResult}}"
+            disabled="{{payingUnlock || savingResult}}"
+            bindtap="onFreeSaveTap"
+          >
+            免费保存一次
+          </button>
+        </view>
+        <view wx:if="{{shareUnlockHint && !showShareUnlockGuide}}" class="share-unlock-inline-hint">
+          {{shareUnlockHint}}
+        </view>
+
+        <view wx:if="{{showShareUnlockGuide}}" class="share-unlock-mask" catchtouchmove="noop">
+          <view class="share-unlock-card" catchtap="noop" catchtouchmove="noop">
+            <view class="share-unlock-close" bindtap="onCloseShareUnlockGuide">×</view>
+            <view class="share-unlock-title">解锁后可保存高清图</view>
+            <view class="share-unlock-price">¥{{hdUnlockAmountText}} 解锁无水印高清图片</view>
+            <view class="share-unlock-desc">可选择支付直接解锁，或分享图文后免费解锁。</view>
+            <view class="share-unlock-action-row">
+              <button
+                class="share-unlock-share-btn"
+                disabled="{{payingUnlock || savingResult}}"
+                bindtap="onGoOfficialAccountPublish"
+              >
+                分享图文
+              </button>
+              <button
+                class="share-unlock-pay-btn"
+                loading="{{payingUnlock}}"
+                disabled="{{payingUnlock || savingResult}}"
+                bindtap="onUnlockHdFromModal"
+              >
+                支付后保存高清图
+              </button>
+            </view>
+            <view class="share-unlock-note">仅转发到公众号，不会推送给您的好友！</view>
+            <button
+              class="share-unlock-refresh-btn"
+              disabled="{{payingUnlock || savingResult}}"
+              bindtap="onRefreshShareUnlockStatus"
+            >
+              发布完成点这里免费下载
+            </button>
+            <view wx:if="{{shareUnlockHint}}" class="share-unlock-hint">{{shareUnlockHint}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,42 @@
+# Node
+node_modules/
+**/node_modules/
+npm-debug.log*
+pnpm-debug.log*
+
+# Build
+dist/
+coverage/
+
+# Env
+.env
+.env.local
+backend/.env
+backend/.env.local
+backend/.env.*
+!backend/.env.example
+!backend/.env.*.example
+
+# Runtime artifacts
+uploads/
+**/uploads/
+.tmp_*.html
+%USERPROFILE%/
+
+# Sensitive cert/key material
+backend/certs/wechatpay/*
+!backend/certs/wechatpay/README.md
+!backend/certs/wechatpay/*.example.pem
+!backend/certs/wechatpay/*.example.p12
+!backend/certs/wechatpay/.gitkeep
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# WeChat Mini Program
+miniapp/miniprogram_npm/
+miniapp/project.private.config.json
+miniapp/assets/images/share-pool/

@@ -1,0 +1,112 @@
+<view class="history-page" style="padding-top: {{pageTopPaddingPx}}px;">
+  <view class="hero-head" style="top: {{titleTopPx}}px; height: {{navBarHeightPx}}px;">
+    <view class="back-btn" bindtap="onBack">
+      <view class="back-arrow"></view>
+    </view>
+    <view class="hero-title">历史记录</view>
+  </view>
+
+  <view wx:if="{{loading && !tasks.length}}" class="state-wrap">
+    <view class="state-card">正在加载历史记录...</view>
+  </view>
+
+  <view wx:elif="{{!loading && !tasks.length}}" class="state-wrap">
+    <view class="state-card">暂无修复记录，返回首页上传照片开始修复。</view>
+  </view>
+
+  <view wx:else class="task-list">
+    <view wx:for="{{tasks}}" wx:key="taskId" class="task-card">
+      <view class="task-head">
+        <view class="task-meta">
+          <view class="task-time">创建时间 {{item.createdAtText}}</view>
+          <view class="task-time">修复时间 {{item.updatedAtText}}</view>
+        </view>
+        <view class="task-status {{item.displayStatusClassName}}">{{item.displayStatusText}}</view>
+      </view>
+
+      <view class="task-media-row">
+        <view class="task-media-item">
+          <view class="task-media-label">原图</view>
+          <image
+            wx:if="{{item.inputUrl}}"
+            class="task-image"
+            src="{{item.inputUrl}}"
+            mode="aspectFill"
+          />
+          <view wx:else class="task-image-empty">暂无原图</view>
+        </view>
+
+        <view class="task-media-item">
+          <view class="task-media-label">修复图</view>
+          <image
+            wx:if="{{item.resultUrl}}"
+            class="task-image"
+            src="{{item.resultUrl}}"
+            mode="aspectFill"
+          />
+          <view wx:else class="task-image-empty">暂无结果</view>
+        </view>
+      </view>
+
+      <view wx:if="{{item.errorMessage}}" class="task-error">{{item.errorMessage}}</view>
+
+      <view class="task-action-row">
+        <button
+          class="task-delete-btn"
+          data-task-id="{{item.taskId}}"
+          bindtap="onDeleteTask"
+        >
+          <image class="task-btn-icon" src="/assets/icons/delete.svg" mode="aspectFit" />
+          <text>删除</text>
+        </button>
+        <button
+          wx:if="{{item.resultUrl}}"
+          class="task-action-btn task-action-primary task-save-btn"
+          data-task-id="{{item.taskId}}"
+          data-url="{{item.resultUrl}}"
+          data-hd-unlocked="{{item.hdUnlocked}}"
+          loading="{{savingResult && savingTaskId === item.taskId}}"
+          bindtap="onSaveResult"
+        >
+          <image class="task-btn-icon" src="/assets/icons/folder-download.svg" mode="aspectFit" />
+          <text>保存图片</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showUnlockGuide}}" class="share-unlock-mask" catchtouchmove="noop">
+    <view class="share-unlock-card" catchtap="noop" catchtouchmove="noop">
+      <view class="share-unlock-close" bindtap="onCloseUnlockGuide">×</view>
+      <view class="share-unlock-title">解锁后可保存高清图</view>
+      <view class="share-unlock-price">¥{{hdUnlockAmountText}} 解锁无水印高清图片</view>
+      <view class="share-unlock-desc">可选择支付直接解锁，或分享图文后免费解锁。</view>
+      <view class="share-unlock-action-row">
+        <button
+          class="share-unlock-share-btn"
+          disabled="{{payingUnlock || savingResult}}"
+          bindtap="onGoOfficialAccountPublish"
+        >
+          分享图文
+        </button>
+        <button
+          class="share-unlock-pay-btn"
+          loading="{{payingUnlock}}"
+          disabled="{{payingUnlock || savingResult}}"
+          bindtap="onUnlockHdFromModal"
+        >
+          支付后保存高清图
+        </button>
+      </view>
+      <view class="share-unlock-note">仅转发到公众号，不会推送给您的好友！</view>
+      <button
+        class="share-unlock-refresh-btn"
+        disabled="{{payingUnlock || savingResult}}"
+        bindtap="onRefreshShareUnlockStatus"
+      >
+        发布完成点这里免费下载
+      </button>
+      <view wx:if="{{shareUnlockHint}}" class="share-unlock-hint">{{shareUnlockHint}}</view>
+    </view>
+  </view>
+</view>

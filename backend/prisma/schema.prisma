@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum TaskStatus {
+  queued
+  running
+  succeeded
+  failed
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+  refunded
+}
+
+enum TaskUnlockSource {
+  share
+  payment
+}
+
+model User {
+  id        String         @id @default(cuid()) @db.VarChar(64)
+  openid    String?        @unique @db.VarChar(128)
+  nickname  String?        @db.VarChar(64)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  tasks                    PhotoTask[]
+  orders                   PaymentOrder[]
+  ledger                   CreditLedger[]
+  inviteCode               InviteCode?
+  inviteBindingsAsInviter  InviteBinding[] @relation("invite_bindings_as_inviter")
+  inviteBindingAsInvitee   InviteBinding?  @relation("invite_bindings_as_invitee")
+
+  @@map("users")
+}
+
+model PhotoTask {
+  id           String     @id @default(cuid()) @db.VarChar(64)
+  userId       String     @db.VarChar(64)
+  mode         String     @db.VarChar(64)
+  status       TaskStatus @default(queued)
+  inputKey     String     @db.VarChar(512)
+  outputKey    String?    @db.VarChar(512)
+  outputUrl    String?    @db.VarChar(1024)
+  provider     String?    @db.VarChar(64)
+  providerJobId String?   @db.VarChar(128)
+  errorMessage String?    @db.VarChar(512)
+  isHdUnlocked Boolean    @default(false)
+  hdUnlockSource TaskUnlockSource?
+  hdUnlockedAt DateTime?
+  startedAt    DateTime?
+  finishedAt   DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("photo_tasks")
+}
+
+model CreditLedger {
+  id        Int      @id @default(autoincrement())
+  userId    String   @db.VarChar(64)
+  delta     Int
+  reason    String   @db.VarChar(64)
+  refType   String?  @db.VarChar(64)
+  refId     String?  @db.VarChar(64)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([refType, refId])
+  @@map("credit_ledger")
+}
+
+model PaymentOrder {
+  id          String        @id @default(cuid()) @db.VarChar(64)
+  userId      String        @db.VarChar(64)
+  outTradeNo  String        @unique @db.VarChar(64)
+  productCode String        @db.VarChar(32)
+  credits     Int
+  amountFen   Int
+  currency    String        @default("CNY") @db.VarChar(8)
+  status      PaymentStatus @default(pending)
+  transactionId String?     @db.VarChar(64)
+  paidAt      DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  callbacks PaymentCallback[]
+
+  @@index([userId, createdAt])
+  @@map("payment_orders")
+}
+
+model PaymentCallback {
+  id         Int      @id @default(autoincrement())
+  orderId    String   @db.VarChar(64)
+  rawPayload Json
+  receivedAt DateTime @default(now())
+
+  order PaymentOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, receivedAt])
+  @@map("payment_callbacks")
+}
+
+model InviteCode {
+  id        Int      @id @default(autoincrement())
+  userId    String   @unique @db.VarChar(64)
+  code      String   @unique @db.VarChar(32)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bindings InviteBinding[]
+
+  @@index([createdAt])
+  @@map("invite_codes")
+}
+
+model InviteBinding {
+  id            Int      @id @default(autoincrement())
+  inviterUserId String   @db.VarChar(64)
+  inviteeUserId String   @unique @db.VarChar(64)
+  inviteCodeId  Int
+  rewardCredits Int      @default(0)
+  rewardedTaskId String? @unique @db.VarChar(64)
+  rewardedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  inviter    User       @relation("invite_bindings_as_inviter", fields: [inviterUserId], references: [id], onDelete: Cascade)
+  invitee    User       @relation("invite_bindings_as_invitee", fields: [inviteeUserId], references: [id], onDelete: Cascade)
+  inviteCode InviteCode @relation(fields: [inviteCodeId], references: [id], onDelete: Restrict)
+
+  @@index([inviterUserId, rewardedAt])
+  @@index([inviteCodeId, createdAt])
+  @@map("invite_bindings")
+}

@@ -1,0 +1,30 @@
+page {
+  background: #f4f6fb;
+  color: #1f2937;
+  font-size: 24rpx;
+}
+
+/* Typography scale (rpx): 16, 20, 22, 24, 26, 28, 30, 34; numeric highlights: 72, 76 */
+
+.card {
+  margin: 24rpx;
+  padding: 24rpx;
+  border-radius: 20rpx;
+  background: #ffffff;
+  box-shadow: 0 10rpx 30rpx rgba(15, 23, 42, 0.06);
+}
+
+.title {
+  font-size: 30rpx;
+  font-weight: 700;
+  margin-bottom: 16rpx;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 26rpx;
+}
+
+.btn {
+  margin-top: 16rpx;
+}

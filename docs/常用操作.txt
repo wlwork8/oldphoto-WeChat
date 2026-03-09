@@ -1,0 +1,40 @@
+cd /root/apps/oldphoto/backend
+
+mysql -h 127.0.0.1 -P 3306 -u oldphoto -p old_photo
+
+
+USE old_photo;
+
+START TRANSACTION;
+
+-- 1) 查当前积分
+SELECT COALESCE(SUM(delta), 0) AS current_balance
+FROM credit_ledger
+WHERE BINARY userId = 'cmlx8pip00016i5dviv200lff';
+
+-- 2) 计算需要补/扣多少
+SET @target := 100;
+SET @current := (
+  SELECT COALESCE(SUM(delta), 0)
+  FROM credit_ledger
+  WHERE BINARY userId = 'cmlx8pip00016i5dviv200lff'
+);
+SET @diff := @target - @current;
+
+-- 3) 写一条人工调整流水（@diff=0 时不会写）
+INSERT INTO credit_ledger (userId, delta, reason, refType, refId)
+SELECT
+  'cmlx8pip00016i5dviv200lff',
+  @diff,
+  'admin_adjust_to_100',
+  'admin_adjust',
+  CONCAT('manual_set_100_', DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'))
+WHERE @diff <> 0;
+
+COMMIT;
+
+-- 4) 再查确认
+SELECT COALESCE(SUM(delta), 0) AS final_balance
+FROM credit_ledger
+WHERE BINARY userId = 'cmlx8pip00016i5dviv200lff';
+

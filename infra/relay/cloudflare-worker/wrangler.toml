@@ -1,0 +1,7 @@
+name = "old-photo-ai-relay"
+main = "worker.js"
+compatibility_date = "2026-02-11"
+account_id = "441410f63c6fd1cf87f1a4ae08d0e0a7"
+
+[vars]
+GOOGLE_GENAI_MODEL = "gemini-3-pro-image-preview"

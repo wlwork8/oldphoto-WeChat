@@ -1,0 +1,2 @@
+﻿# Exclude local share pool folder to keep package size stable.
+assets/images/share-pool/**

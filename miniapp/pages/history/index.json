@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "backgroundColor": "#061b2a",
+  "backgroundColorTop": "#061b2a",
+  "backgroundColorBottom": "#021a2a",
+  "enablePullDownRefresh": true
+}

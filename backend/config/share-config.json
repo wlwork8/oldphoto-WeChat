@@ -1,0 +1,31 @@
+{
+  "defaultShareTitle": "老照片一键高清修复，去除划痕、污渍、噪点、模糊",
+  "defaultShareImageUrl": "https://img.sanjiangdai.com/share/1.jpg",
+  "sharePath": "/pages/index/index",
+  "shareImagePool": [
+    {
+      "imageUrl": "https://img.sanjiangdai.com/share/1.jpg",
+      "title": "怀旧老照片焕新，珍贵时光清晰重现"
+    },
+    {
+      "imageUrl": "https://img.sanjiangdai.com/share/2.jpg",
+      "title": "温情瞬间，清晰还原"
+    },
+    {
+      "imageUrl": "https://img.sanjiangdai.com/share/3.jpg",
+      "title": "老照片一键高清修复，重拾珍贵记忆"
+    },
+    {
+      "imageUrl": "https://img.sanjiangdai.com/share/4.jpg",
+      "title": "岁月留痕 经典再现"
+    }
+  ],
+  "officialPublishTitle": "一键修复老照片，重拾珍贵记忆。",
+  "officialPublishContent": "一键修复老照片，重拾珍贵记忆。\n点击下方蓝色入口即可一键修复老照片\n👇👇👇👇👇👇👇👇",
+  "officialPublishContentPool": [
+    "家里模糊、掉色、破损的老照片。\n点击下方一键即可修复\n👇👇👇👇👇",
+    "老照片模糊、划痕、褪色都能修复。\n点击下方蓝色入口立即体验\n👇👇👇",
+    "老旧照都能高清还原，色彩与细节一键重现。\n点击下方入口开始修复\n👇👇👇👇"
+  ],
+  "officialPublishPath": "pages/index/index"
+}
